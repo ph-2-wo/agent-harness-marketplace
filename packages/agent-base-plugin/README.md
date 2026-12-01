@@ -18,6 +18,7 @@ README のような長く残る文書を書くときも、agent はその時点�
 - `structured-refactor`: 情報を1行ずつ分析し、増やさずに構造へ組み替える
 - `leap-by-imitation`: 貯めた種・検索・自分の知識から実例を集め、今の課題に結びつけて、前提から作り直す案を出す
 - `writing-docs`: README・設計書のような恒久ドキュメントに、何を書き何を書かないかを決める
+- `learning-material`: 学ぶための教材を、効き目の根拠が強い学び方を基盤にして作る
 
 ## Dependency
 
@@ -38,3 +39,5 @@ apm install agent-base-plugin@agent-harness-marketplace
 `leap-by-imitation`: 改善では届かない案（飛躍）を出すとき。飛躍の種になる事例に触れたとき。
 
 `writing-docs`: 恒久ドキュメントを書く・書き直す・削って整理するとき。`custom-review` から呼ばれる。
+
+`learning-material`: 学ぶための教材を作る・直すとき。
