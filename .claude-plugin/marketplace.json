@@ -79,7 +79,7 @@
     },
     {
       "name": "skill-gate-plugin",
-      "description": "読み込んだ skill をタスクにし、決まった道具の前に skill を読み込ませる hook を提供",
+      "description": "読み込んだ skill をタスクにし、決まった道具の前に skill とプロジェクトが決めたファイルを読み込ませる hook を提供",
       "version": "0.1.0",
       "source": "./packages/skill-gate-plugin"
     },

@@ -5,7 +5,7 @@ skill を使う毎回の手順を、hook で文脈に入れる package。
 ## 入るもの・入らないもの
 
 - 入る: 毎回の入力・セッションの開始・サブエージェントの開始で手順を注入する hook
-- 入らない: 読み込んだ skill をタスクにする hook と、決まった道具の呼び出しの前に skill の読み込みを求める hook（`skill-task`・`skill-gate`。`skill-gate-plugin` から入る）
+- 入らない: 読み込んだ skill をタスクにする hook と、決まった道具の呼び出しの前に skill とプロジェクトが決めたファイルの読み込みを求める hook（`skill-task`・`skill-gate`。`skill-gate-plugin` から入る）
 - 入らない: 手順が名指しする skill そのもの（`dev-workflow-plugin`・`next-action-plugin`）
 
 hook はこの package を入れた環境のすべてのターンに効く。

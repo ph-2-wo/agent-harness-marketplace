@@ -9,6 +9,12 @@
 # サブエージェントからの呼び出しは、サブエージェント自身のトランスクリプトで見る。見つからなければ止めない。
 # SKILL.md を cat や Read で直接読むのも止める。Skill で読み込まずに中身だけ使う抜け道を塞ぐため。
 # 正本の .apm/skills/ は読むのを止めない（編集のために読む場所なので）。
+#
+# プロジェクトの skill-gate.json の "reads" の行で、ファイルを読んだかも確かめる（書き方は README）。
+# 読んだかは、offset と limit なしの Read で見る。一部だけ読んで、残りを読まずに進むのを防ぐため。
+# read のファイルが無い行では止めない（読めないので、止め続けることになる）。
+# プロジェクトの行は、サブエージェントからの呼び出しには当てない。サブエージェントが読むものは、渡された依頼文が決める。
+# skill-gate.json を使えないときは止めずに、使えない理由を文脈に返す。黙って効かなくなるのを防ぐため。
 # 失敗してもセッションは止めない（exit 0 固定）。
 set -u
 
@@ -57,6 +63,55 @@ def is_loaded(skill, transcript):
     return any(pat.search(line) for line in transcript)
 
 
+def required_reads(tool, tool_input, project, warnings):
+    table = os.path.join(project, "skill-gate.json")
+    if not os.path.isfile(table):
+        return []
+    try:
+        with open(table, encoding="utf-8") as f:
+            rows = json.load(f)["reads"]
+        if not isinstance(rows, list):
+            raise TypeError("reads が配列でない")
+    except Exception as e:
+        warnings.append(f"skill-gate.json を読めない（{type(e).__name__}: {e}）。")
+        return []
+    found = []
+    for i, row in enumerate(rows):
+        try:
+            if not re.fullmatch(row["tool"], tool):
+                continue
+            value = str(tool_input.get(row["field"]) or "")
+            if row["field"] == "file_path" and os.path.isabs(value):
+                rel = os.path.relpath(value, project)
+                if not rel.startswith(".."):
+                    value = rel
+            read = os.path.normpath(row["read"])
+            if not re.search(row["pattern"], value) or (tool == "Read" and value == read):
+                continue
+        except Exception as e:
+            warnings.append(f"skill-gate.json の reads の {i + 1} 行目を使えない（{type(e).__name__}: {e}）。")
+            continue
+        if os.path.isfile(os.path.join(project, read)) and read not in found:
+            found.append(read)
+    return found
+
+
+def is_read(read, project, transcript):
+    target = os.path.join(project, read)
+    for line in transcript:
+        if target not in line:
+            continue
+        try:
+            content = json.loads(line)["message"]["content"]
+        except Exception:
+            continue
+        if isinstance(content, list) and any(
+                isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Read"
+                and c.get("input") == {"file_path": target} for c in content):
+            return True
+    return False
+
+
 try:
     d = json.load(sys.stdin)
     tool = d["tool_name"]
@@ -65,24 +120,37 @@ except Exception:
     sys.exit(0)
 roots = [os.environ.get("CLAUDE_PROJECT_DIR") or d.get("cwd") or ".",
          os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")]
+project = os.path.abspath(roots[0])
 candidates = [s for s in required_skills(tool, tool_input) if is_installed(s, roots)]
-if not candidates:
-    sys.exit(0)
-path = d.get("transcript_path") or ""
 agent_id = d.get("agent_id")
-if agent_id and not os.path.basename(path).startswith("agent-"):
-    path = os.path.join(os.path.splitext(path)[0], "subagents", "agent-" + re.sub(r"^agent-", "", agent_id) + ".jsonl")
-try:
-    with open(path, encoding="utf-8") as f:
-        transcript = f.readlines()
-except Exception:
+warnings = []
+reads = [] if agent_id else required_reads(tool, tool_input, project, warnings)
+missing, unread = [], []
+if candidates or reads:
+    path = d.get("transcript_path") or ""
+    if agent_id and not os.path.basename(path).startswith("agent-"):
+        path = os.path.join(os.path.splitext(path)[0], "subagents", "agent-" + re.sub(r"^agent-", "", agent_id) + ".jsonl")
+    try:
+        with open(path, encoding="utf-8") as f:
+            transcript = f.readlines()
+        missing = [s for s in candidates if not is_loaded(s, transcript)]
+        unread = [r for r in reads if not is_read(r, project, transcript)]
+    except Exception:
+        pass
+out = {"hookEventName": "PreToolUse"}
+if missing or unread:
+    steps = []
+    if missing:
+        steps.append(f"Skill で {'・'.join(missing)} を読み込み")
+    if unread:
+        steps.append(f"Read で {'・'.join(unread)} を offset と limit を付けずに読み")
+    out["permissionDecision"] = "deny"
+    out["permissionDecisionReason"] = "\n".join([f"この呼び出しの前に、{'、'.join(steps)}、その手順に従う。"] + warnings)
+elif warnings:
+    out["additionalContext"] = "\n".join(warnings)
+else:
     sys.exit(0)
-missing = [s for s in candidates if not is_loaded(s, transcript)]
-if not missing:
-    sys.exit(0)
-print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
-    "permissionDecision": "deny",
-    "permissionDecisionReason": f"この呼び出しの前に、Skill で {'・'.join(missing)} を読み込み、その手順に従う。"}}, ensure_ascii=False))
+print(json.dumps({"hookSpecificOutput": out}, ensure_ascii=False))
 PY
 )" 2>/dev/null
 exit 0
