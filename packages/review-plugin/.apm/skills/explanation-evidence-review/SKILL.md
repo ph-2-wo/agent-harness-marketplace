@@ -14,7 +14,7 @@ description: realign-with-original-request から呼ばれたときに使う。�
 呼び出し元が渡した path がトランスクリプト。無ければ `ls -t ~/.claude/projects/*/${CLAUDE_SESSION_ID}.jsonl` の先頭。
 `type` が `assistant` の行のテキストを全部集める。
 時刻を渡されたら、その時刻より後のものだけにする。
-ツール呼び出しの入力のうち、ユーザーに見せる文章（ネクストアクションの説明など）も入れる。
+ツール呼び出しの入力のうち、ユーザーに見せる文章（baton MCP のアクションの説明など）も入れる。
 
 ## 2. 1文ずつに分ける
 
