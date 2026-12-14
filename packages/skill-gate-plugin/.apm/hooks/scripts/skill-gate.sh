@@ -15,11 +15,14 @@
 # read のファイルが無い行では止めない（読めないので、止め続けることになる）。
 # プロジェクトの行は、サブエージェントからの呼び出しには当てない。サブエージェントが読むものは、渡された依頼文が決める。
 # skill-gate.json を使えないときは止めずに、使えない理由を文脈に返す。黙って効かなくなるのを防ぐため。
+#
+# 他のパッケージが配った scripts/skill-gate/rules.json の "skills" の行でも、skill を求める（書き方は README）。
+# Skill の呼び出しには当てない。当てると、求めた skill を読み込む呼び出し自体が止まる。
 # 失敗してもセッションは止めない（exit 0 固定）。
 set -u
 
 python3 -c "$(cat <<'PY'
-import json, os, re, sys
+import glob, json, os, re, sys
 # (道具の名前の正規表現, 見る入力の項目, 入力に当てる正規表現, 先に読み込む skill)
 # 道具の名前は fullmatch で当てる。項目と正規表現が None なら道具の名前だけで当たる。
 # skill が None のときは、正規表現の1つ目の組を skill 名とする。
@@ -63,6 +66,16 @@ def is_loaded(skill, transcript):
     return any(pat.search(line) for line in transcript)
 
 
+def field_value(tool_input, field, project):
+    # file_path がプロジェクトの中なら、プロジェクトからの相対パスにして返す
+    value = str(tool_input.get(field) or "")
+    if field == "file_path" and os.path.isabs(value):
+        rel = os.path.relpath(value, project)
+        if not rel.startswith(".."):
+            value = rel
+    return value
+
+
 def required_reads(tool, tool_input, project, warnings):
     table = os.path.join(project, "skill-gate.json")
     if not os.path.isfile(table):
@@ -80,11 +93,7 @@ def required_reads(tool, tool_input, project, warnings):
         try:
             if not re.fullmatch(row["tool"], tool):
                 continue
-            value = str(tool_input.get(row["field"]) or "")
-            if row["field"] == "file_path" and os.path.isabs(value):
-                rel = os.path.relpath(value, project)
-                if not rel.startswith(".."):
-                    value = rel
+            value = field_value(tool_input, row["field"], project)
             read = os.path.normpath(row["read"])
             if not re.search(row["pattern"], value) or (tool == "Read" and value == read):
                 continue
@@ -93,6 +102,37 @@ def required_reads(tool, tool_input, project, warnings):
             continue
         if os.path.isfile(os.path.join(project, read)) and read not in found:
             found.append(read)
+    return found
+
+
+def config_skills(tool, tool_input, project, warnings):
+    # パッケージが配った .claude/hooks/<パッケージ>/scripts/skill-gate/rules.json の skills の行
+    # Skill の呼び出しには当てない。当てると、求めた skill を読み込む呼び出し自体が止まる
+    if tool == "Skill":
+        return []
+    found = []
+    for table in sorted(glob.glob(os.path.join(project, ".claude", "hooks", "*", "scripts", "skill-gate", "rules.json"))):
+        name = os.path.relpath(table, project)
+        try:
+            with open(table, encoding="utf-8") as f:
+                rows = json.load(f)["skills"]
+            if not isinstance(rows, list):
+                raise TypeError("skills が配列でない")
+        except Exception as e:
+            warnings.append(f"{name} を読めない（{type(e).__name__}: {e}）。")
+            continue
+        for i, row in enumerate(rows):
+            try:
+                if not re.fullmatch(row["tool"], tool):
+                    continue
+                if "field" in row and not re.search(row["pattern"], field_value(tool_input, row["field"], project)):
+                    continue
+                skill = row["skill"]
+            except Exception as e:
+                warnings.append(f"{name} の skills の {i + 1} 行目を使えない（{type(e).__name__}: {e}）。")
+                continue
+            if skill not in found:
+                found.append(skill)
     return found
 
 
@@ -121,9 +161,10 @@ except Exception:
 roots = [os.environ.get("CLAUDE_PROJECT_DIR") or d.get("cwd") or ".",
          os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")]
 project = os.path.abspath(roots[0])
-candidates = [s for s in required_skills(tool, tool_input) if is_installed(s, roots)]
-agent_id = d.get("agent_id")
 warnings = []
+candidates = [s for s in dict.fromkeys(required_skills(tool, tool_input) + config_skills(tool, tool_input, project, warnings))
+              if is_installed(s, roots)]
+agent_id = d.get("agent_id")
 reads = [] if agent_id else required_reads(tool, tool_input, project, warnings)
 missing, unread = [], []
 if candidates or reads:
