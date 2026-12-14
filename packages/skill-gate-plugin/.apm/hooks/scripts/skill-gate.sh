@@ -16,7 +16,7 @@
 # プロジェクトの行は、サブエージェントからの呼び出しには当てない。サブエージェントが読むものは、渡された依頼文が決める。
 # skill-gate.json を使えないときは止めずに、使えない理由を文脈に返す。黙って効かなくなるのを防ぐため。
 #
-# 他のパッケージが配った scripts/skill-gate/rules.json の "skills" の行でも、skill を求める（書き方は README）。
+# 他のパッケージが配った skill-gate/rules.json の "skills" の行でも、skill を求める（書き方は README）。
 # Skill の呼び出しには当てない。当てると、求めた skill を読み込む呼び出し自体が止まる。
 # 失敗してもセッションは止めない（exit 0 固定）。
 set -u
@@ -106,12 +106,12 @@ def required_reads(tool, tool_input, project, warnings):
 
 
 def config_skills(tool, tool_input, project, warnings):
-    # パッケージが配った .claude/hooks/<パッケージ>/scripts/skill-gate/rules.json の skills の行
+    # パッケージが配った .claude/hooks/<パッケージ>/skill-gate/rules.json の skills の行
     # Skill の呼び出しには当てない。当てると、求めた skill を読み込む呼び出し自体が止まる
     if tool == "Skill":
         return []
     found = []
-    for table in sorted(glob.glob(os.path.join(project, ".claude", "hooks", "*", "scripts", "skill-gate", "rules.json"))):
+    for table in sorted(glob.glob(os.path.join(project, ".claude", "hooks", "*", "skill-gate", "rules.json"))):
         name = os.path.relpath(table, project)
         try:
             with open(table, encoding="utf-8") as f:

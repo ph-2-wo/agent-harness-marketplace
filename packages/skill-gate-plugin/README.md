@@ -59,8 +59,8 @@ skill にしていない手順書も、プロジェクトの直下の `skill-gat
 
 ### package で配る規則
 
-他の package は、`.apm/hooks/scripts/skill-gate/rules.json` に `skills` の行を書くと、決まった道具の前に skill を求める規則を配れる。
-その package に、`.apm/hooks/scripts/` の下のスクリプトを呼ぶ hook が1つ以上要る。
+他の package は、`.apm/hooks/skill-gate/rules.json` に `skills` の行を書くと、決まった道具の前に skill を求める規則を配れる。
+その package に、`.apm/hooks/` の下のスクリプトを呼ぶ hook が1つ以上要る。
 
 ```json
 {
