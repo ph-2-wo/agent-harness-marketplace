@@ -5,7 +5,7 @@
 ## 入るもの・入らないもの
 
 - 入る: 読み込んだ skill をタスクにする hook と、決まった道具の呼び出しの前に skill とプロジェクトが決めたファイルの読み込みを求める hook
-- 入らない: hook が名指しする skill そのものと、プロジェクトの `skill-gate.json`
+- 入らない: hook が名指しする skill そのものと、プロジェクトの `skill-gate.json`、他の package が配る規則
 
 他の package に依存しない。
 `next-action-plugin` にも依存しない。
@@ -20,7 +20,7 @@ hook が求める skill が入っていない環境では、その規則では�
   hook からタスクを作る公式の方法は無いので、タスクのファイル（`~/.claude/tasks/` の下）を直接書く。
   ファイルの形は実測によるもので、Claude Code の版が変わると効かなくなりうる
 
-- `skill-gate`（`PreToolUse`、`Bash`・`Read`・`Edit`・`Write`・`Agent`・`mcp__github__create_pull_request`）: 決まった道具の呼び出しの前に、その手順を持つ skill をこのセッションで読み込んだかをトランスクリプトで見て、読み込んでいなければその呼び出しを止める。
+- `skill-gate`（`PreToolUse`、すべての道具）: 決まった道具の呼び出しの前に、その手順を持つ skill をこのセッションで読み込んだかをトランスクリプトで見て、読み込んでいなければその呼び出しを止める。
   `mcp__github__create_pull_request` と `gh pr create` の前に `create-pull-request-generally` を、`na.mjs` の `register`・`register-request`・`register-deferral`・`defer` の前に `create-next-action` を求める。
   公開リポジトリ `agent-harness-marketplace` への PR と `push` の前に `agent-harness-marketplace-change` を求める。
   `.apm/skills/<名前>/SKILL.md` の編集と書き込みの前に `skill-review` を求める。
@@ -33,6 +33,7 @@ hook が求める skill が入っていない環境では、その規則では�
   その skill が入っていない環境では止めない。
   サブエージェントからの呼び出しは、サブエージェント自身のトランスクリプトで見る。見つからなければ止めない。
   プロジェクトの直下に `skill-gate.json` があれば、その `reads` の行で、決まった道具の呼び出しの前にファイルを `Read` で読んだかも見る（下の「プロジェクトで読ませるファイル」）。
+  他の package が配る規則でも、skill を求められる（下の「package で配る規則」）。
 
 ### プロジェクトで読ませるファイル
 
@@ -46,7 +47,7 @@ skill にしていない手順書も、プロジェクトの直下の `skill-gat
 }
 ```
 
-- `tool`: 道具の名前の正規表現。全体で当てる。hook の matcher にある道具だけが使える
+- `tool`: 道具の名前の正規表現。全体で当てる
 - `field`: 見る入力の項目（`file_path`・`command` など）
 - `pattern`: その項目に当てる正規表現。`file_path` がプロジェクトの中なら、プロジェクトからの相対パスにしてから当てる
 - `read`: 先に読むファイルの、プロジェクトからの相対パス
@@ -55,6 +56,28 @@ skill にしていない手順書も、プロジェクトの直下の `skill-gat
 `read` のファイルが無い行と、そのファイル自身を `Read` する呼び出しでは止めない。
 `skill-gate.json` を読めないときと、使えない行があるときは、止めずに、その理由を文脈に返す。
 `reads` の行は、サブエージェントからの呼び出しには当てない。サブエージェントが読むものは、渡された依頼文が決める。
+
+### package で配る規則
+
+他の package は、`.apm/hooks/skill-gate/rules.json` に `skills` の行を書くと、決まった道具の前に skill を求める規則を配れる。
+その package に、`.apm/hooks/` の下のスクリプトを呼ぶ hook が1つ以上要る。
+
+```json
+{
+  "skills": [
+    {"tool": "Edit|Write", "field": "file_path", "pattern": "^docs/", "skill": "documentation-review"}
+  ]
+}
+```
+
+- `tool`: 道具の名前の正規表現。全体で当てる
+- `field`: 見る入力の項目。省くと、道具の名前だけで当てる
+- `pattern`: その項目に当てる正規表現。`file_path` がプロジェクトの中なら、プロジェクトからの相対パスにしてから当てる
+- `skill`: 先に読み込む skill の名前
+
+skill が入っていない環境で止めないことと、サブエージェントの扱いは、上の決まった規則と同じ。
+`rules.json` を読めないときと、使えない行があるときは、止めずに、その理由を文脈に返す。
+`Skill` の呼び出しには当てない。
 
 すべての hook は、失敗してもセッションは止めない。
 どちらも `python3` が要る。
