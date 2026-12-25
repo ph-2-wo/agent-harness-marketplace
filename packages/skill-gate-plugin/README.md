@@ -21,6 +21,7 @@ hook が求める skill が入っていない環境では、その規則では�
   ファイルの形は実測によるもので、Claude Code の版が変わると効かなくなりうる
 
 - `skill-gate`（`PreToolUse`、すべての道具）: 決まった道具の呼び出しの前に、その手順を持つ skill をこのセッションで読み込んだかをトランスクリプトで見て、読み込んでいなければその呼び出しを止める。
+  会話が要約されると、読み込んだ本文は文脈から落ちるか、途中で切られることがある。そのため、最後の要約より後だけを見る。
   `mcp__github__create_pull_request` と `gh pr create` の前に `create-pull-request-generally` を、`na.mjs` の `register`・`register-request`・`register-deferral`・`defer` の前に `create-next-action` を求める。
   公開リポジトリ `agent-harness-marketplace` への PR と `push` の前に `agent-harness-marketplace-change` を求める。
   `.apm/skills/<名前>/SKILL.md` の編集と書き込みの前に `skill-review` を求める。
@@ -52,7 +53,7 @@ skill にしていない手順書も、プロジェクトの直下の `skill-gat
 - `pattern`: その項目に当てる正規表現。`file_path` がプロジェクトの中なら、プロジェクトからの相対パスにしてから当てる
 - `read`: 先に読むファイルの、プロジェクトからの相対パス
 
-読んだかは、そのファイルを `offset` と `limit` を付けずに `Read` したかで見る。一部だけ読んだのと、`cat` などで読んだのは数えない。
+読んだかは、そのファイルを `offset` と `limit` を付けずに `Read` したかで見る。一部だけ読んだのと、`cat` などで読んだのと、最後の要約より前に読んだのは数えない。
 `read` のファイルが無い行と、そのファイル自身を `Read` する呼び出しでは止めない。
 `skill-gate.json` を読めないときと、使えない行があるときは、止めずに、その理由を文脈に返す。
 `reads` の行は、サブエージェントからの呼び出しには当てない。サブエージェントが読むものは、渡された依頼文が決める。
