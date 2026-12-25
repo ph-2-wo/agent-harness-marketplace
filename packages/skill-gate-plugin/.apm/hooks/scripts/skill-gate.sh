@@ -5,6 +5,7 @@
 # skill は description で当たる場面を書いても、使われないことがある。
 # 道具の呼び出しは毎回起きる出来事なので、ここに結び付ければ description の読み方に左右されない。
 # 読み込んだかは、トランスクリプトに Skill の tool_use があるかで見る。
+# 会話が要約されると、読み込んだ本文は文脈から落ちるか、途中で切られることがある。そのため、最後の要約より後だけを見る。
 # その skill が入っていない環境では止めない（入っていない skill は読み込めないので、止め続けることになる）。
 # サブエージェントからの呼び出しは、サブエージェント自身のトランスクリプトで見る。見つからなければ止めない。
 # SKILL.md を cat や Read で直接読むのも止める。Skill で読み込まずに中身だけ使う抜け道を塞ぐため。
@@ -64,6 +65,18 @@ def is_installed(skill, roots):
 def is_loaded(skill, transcript):
     pat = re.compile(r'"name":"Skill","input":\{"skill":"(?:[^"]*:)?' + re.escape(skill) + '"')
     return any(pat.search(line) for line in transcript)
+
+
+def after_last_compaction(transcript):
+    for i in range(len(transcript) - 1, -1, -1):
+        if '"compact_boundary"' not in transcript[i]:
+            continue
+        try:
+            if json.loads(transcript[i]).get("subtype") == "compact_boundary":
+                return transcript[i + 1:]
+        except Exception:
+            continue
+    return transcript
 
 
 def field_value(tool_input, field, project):
@@ -173,7 +186,7 @@ if candidates or reads:
         path = os.path.join(os.path.splitext(path)[0], "subagents", "agent-" + re.sub(r"^agent-", "", agent_id) + ".jsonl")
     try:
         with open(path, encoding="utf-8") as f:
-            transcript = f.readlines()
+            transcript = after_last_compaction(f.readlines())
         missing = [s for s in candidates if not is_loaded(s, transcript)]
         unread = [r for r in reads if not is_read(r, project, transcript)]
     except Exception:
