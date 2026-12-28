@@ -19,7 +19,7 @@
 
 - `workflow-placement`: セッションの最初に使い、開発がどの段階にあるかを判定して次の skill へ渡す
 - `flexible-dev`: Plan から実装、self review、レビュー依頼までを進める
-- `instruction-management`: 指示の解釈・変更・解決状態を、根拠にした発言の時刻と一緒にファイルで管理する
+- `instruction-management`: 指示の解釈・変更・解決状態をファイルで管理する
 - `catch-up-on-history`: 直近の記録から前提の議論まで遡り、当初の依頼の原文まで読む
 - `hand-off-to-new-session`: 新しいセッションへの引き継ぎを、キャッチアップを頼む2〜3行に限る
 - `write-subagent-brief`: サブエージェントへの依頼文を、手段でなく目的・範囲・決まったことで書く
