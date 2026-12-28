@@ -27,11 +27,15 @@ import glob, json, os, re, sys
 # (道具の名前の正規表現, 見る入力の項目, 入力に当てる正規表現, 先に読み込む skill)
 # 道具の名前は fullmatch で当てる。項目と正規表現が None なら道具の名前だけで当たる。
 # skill が None のときは、正規表現の1つ目の組を skill 名とする。
+# gh api で PR を作る呼び出し。%s にリポジトリ名の正規表現を入れる。一覧・コメント・マージには当てない
+GH_API_PR = r"\bgh\s+api\b(?![^|;&]*(?:-X|--method)[=\s]*GET\b)(?=[^|;&]*\brepos/[^/\s]+/%s/pulls[\"\x27]?(?:\s|$))(?=[^|;&]*\s(?:-f|-F|--field|--raw-field|--input|-X\s*POST|--method[=\s]POST)\b)"
 RULES = [
     ("mcp__github__create_pull_request", None, None, "create-pull-request-generally"),
     ("Bash", "command", r"\bgh\s+pr\s+create\b", "create-pull-request-generally"),
+    ("Bash", "command", GH_API_PR % r"[^/\s]+", "create-pull-request-generally"),
     ("Bash", "command", r"\bna\.mjs\"?\s+(?:register|register-request|register-deferral|defer)\b", "create-next-action"),
     ("mcp__github__create_pull_request", "repo", r"^agent-harness-marketplace$", "agent-harness-marketplace-change"),
+    ("Bash", "command", GH_API_PR % "agent-harness-marketplace", "agent-harness-marketplace-change"),
     ("Bash", "command", r"agent-harness-marketplace\S*\s+push\b", "agent-harness-marketplace-change"),
     ("Edit|Write", "file_path", r"/\.apm/skills/[^/]+/SKILL\.md$", "skill-review"),
     ("Agent", None, None, "write-subagent-brief"),
