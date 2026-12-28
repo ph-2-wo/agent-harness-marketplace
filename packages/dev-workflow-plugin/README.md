@@ -34,7 +34,7 @@ skill 間に依存がある。**依存先を一緒に install しないと機能
 
 | skill | 依存先 |
 |---|---|
-| `workflow-placement` | `instruction-management`, `flexible-dev`, `zero`（`communication-plugin`） |
+| `workflow-placement` | `instruction-management`, `catch-up-on-history`, `flexible-dev`, `zero`（`communication-plugin`） |
 | `flexible-dev` | `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
 | `instruction-management` | `structured-refactor`（`agent-base-plugin`） |
 | `catch-up-on-history` | なし |
@@ -61,6 +61,7 @@ apm install dev-workflow-plugin@agent-harness-marketplace
 `instruction-management`: ユーザーから入力・返答があるたび、その回の作業を始める前。
 
 `catch-up-on-history`: 「経緯をキャッチアップして」と言われたとき。
+前のセッションの仕事を続けるときは、`workflow-placement` から使う。
 
 `hand-off-to-new-session`: 仕事を新しいセッションに引き継ぐとき。
 
