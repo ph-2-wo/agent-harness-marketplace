@@ -22,7 +22,7 @@ hook が求める skill が入っていない環境では、その規則では�
 
 - `skill-gate`（`PreToolUse`、すべての道具）: 決まった道具の呼び出しの前に、その手順を持つ skill をこのセッションで読み込んだかをトランスクリプトで見て、読み込んでいなければその呼び出しを止める。
   会話が要約されると、読み込んだ本文は文脈から落ちるか、途中で切られることがある。そのため、最後の要約より後だけを見る。
-  `mcp__github__create_pull_request`・`gh pr create`・`gh api` での PR の作成の前に `create-pull-request-generally` を、`na.mjs` の `register`・`register-request`・`register-deferral`・`defer` の前に `create-next-action` を求める。
+  `mcp__github__create_pull_request`・`gh pr create`・`gh api` での PR の作成の前に `create-pull-request-generally` を、`baton` という名前で登録した [baton](https://github.com/ph-2-wo/baton) の MCP server の `action_create`・`request_create`・`deferral_create` と、`item_settle` で後回しに移す呼び出しの前に `create-next-action` を求める。
   公開リポジトリ `agent-harness-marketplace` への PR と `push` の前に `agent-harness-marketplace-change` を求める。
   `.apm/skills/<名前>/SKILL.md` の編集と書き込みの前に `skill-review` を求める。
   `Agent` の呼び出しの前に `write-subagent-brief` を求める。

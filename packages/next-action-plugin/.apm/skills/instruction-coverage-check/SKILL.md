@@ -5,29 +5,32 @@ description: realign-with-original-request から呼ばれたときに使う。�
 
 # これまでの指示が受け止められているかを確かめる
 
-あなたは呼び出し元の会話を見ていない。材料はトランスクリプト・ファイル・コマンドから取る。
+あなたは呼び出し元の会話を見ていない。材料は baton・トランスクリプト・ファイル・コマンドから取る。
 結果を表で返す。登録は呼び出し元がするので、あなたはしない。
 
 ## 1. 指示を書き出す
 
-`node "${CLAUDE_SKILL_DIR}/../create-next-action/scripts/na.mjs" list --include-decided --session ${CLAUDE_SESSION_ID}` で、返事とコメントを時刻つきで出す。
-チャットの発言は、呼び出し元が渡した path のトランスクリプト（無ければ `ls -t ~/.claude/projects/*/${CLAUDE_SESSION_ID}.jsonl` の先頭）から、`type` が `user` の行のうち、テキストが `<` で始まらないものを抜き出す。
-承認の記録の返事とコメントと、チャットの発言を合わせ、古いものから全部書き出して番号を振る。
-時刻を渡されたら、その時刻より後の発言だけにする。
+[baton](https://github.com/ph-2-wo/baton) の MCP server のツール `item_list` を、`include_decided: true`、`fields: ["decisions", "comments", "messages"]` で呼ぶ。
+ユーザーの返事（押した選択肢・コメント・チャットの発言）を、古いものから全部書き出して番号を振る。
+時刻を渡されたら、その時刻より後の返事だけにする。
 
+- エージェントが記録した決着（`recorded by the agent`）は、指示に数えない
+- 結果に「No message text is stored for these turns」と出たら、そのターンの発言だけを、トランスクリプトで補う
+  - 呼び出し元が渡した path がトランスクリプト。無ければ `ls -t ~/.claude/projects/*/${CLAUDE_SESSION_ID}.jsonl` の先頭
+  - 発言は、`type` が `user` の行。`isMeta` か `isCompactSummary` が `true` の行と、テキストが `<` で始まるものは除く
 - 1つの発言に指示が複数あれば、分けて番号を振る
 - 原文の語を残す。言い換えない
 
 ## 2. 受け皿を出す
 
-`node "${CLAUDE_SKILL_DIR}/../create-next-action/scripts/na.mjs" list --session ${CLAUDE_SESSION_ID}` で、未処理のアクション・依頼・後回しを出す。
+`item_list` を、`include_decided: false`、`fields: ["question", "cards", "on_ok", "revisit_when"]` で呼び、未処理のアクション・依頼・後回しを出す。
 
 ## 3. 指示ごとに受け皿を当てる
 
 1 の番号ごとに、次のどれか1つを書く。
 
 - 済み: 済んだことを示す所在（commit・ファイル:行・URL・トランスクリプトのツール結果）。実際に開いて確かめる
-- 載っている: A・R・D の番号
+- 載っている: N・D の番号
 - 無い
 
 次に当たるものは、済みではなく無いにする。
