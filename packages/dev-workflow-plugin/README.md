@@ -20,7 +20,7 @@
 - `workflow-placement`: セッションの最初に使い、開発がどの段階にあるかを判定して次の skill へ渡す
 - `flexible-dev`: Plan から実装、self review、レビュー依頼までを進める
 - `instruction-management`: 指示の解釈・変更・解決状態をファイルで管理する
-- `catch-up-on-history`: 直近の記録から前提の議論まで遡り、当初の依頼の原文まで読む
+- `catch-up-on-history`: 前のセッションでのユーザーの返事を読み、現状を整理してから説明・案を出す
 - `hand-off-to-new-session`: 新しいセッションへの引き継ぎを、キャッチアップを頼む2〜3行に限る
 - `write-subagent-brief`: サブエージェントへの依頼文を、手段でなく目的・範囲・決まったことで書く
 - `repeating-diamond`: 広げると収束を分けて繰り返し、案を絞り込む
@@ -37,7 +37,7 @@ skill 間に依存がある。**依存先を一緒に install しないと機能
 | `workflow-placement` | `instruction-management`, `catch-up-on-history`, `flexible-dev`, `zero`（`communication-plugin`） |
 | `flexible-dev` | `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
 | `instruction-management` | `structured-refactor`（`agent-base-plugin`） |
-| `catch-up-on-history` | なし |
+| `catch-up-on-history` | `instruction-management`、[baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない） |
 | `hand-off-to-new-session` | なし |
 | `write-subagent-brief` | なし |
 | `repeating-diamond` | なし |
