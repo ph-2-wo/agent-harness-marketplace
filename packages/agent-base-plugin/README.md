@@ -19,6 +19,7 @@ README のような長く残る文書を書くときも、agent はその時点�
 - `leap-by-imitation`: 貯めた種・検索・自分の知識から実例を集め、今の課題に結びつけて、前提から作り直す案を出す
 - `writing-docs`: README・設計書のような恒久ドキュメントに、何を書き何を書かないかを決める
 - `learning-material`: 学ぶための教材を、効き目の根拠が強い学び方と見せ方を基盤にして作る
+- `writing-examples`: 決まりや説明に添える例を、要る所にだけ、短く、前提が伝わるように書く
 
 ## Dependency
 
@@ -41,3 +42,5 @@ apm install agent-base-plugin@agent-harness-marketplace
 `writing-docs`: 恒久ドキュメントを書く・書き直す・削って整理するとき。`custom-review` から呼ばれる。
 
 `learning-material`: 学ぶための教材を作る・直すとき。
+
+`writing-examples`: 例や事例を書く・足す・直すとき。`custom-review` から呼ばれる。
