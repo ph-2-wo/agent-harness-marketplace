@@ -17,7 +17,7 @@
 
 ## Skills
 
-- `workflow-placement`: セッションの最初に使い、開発がどの段階にあるかを判定して次の skill へ渡す
+- `workflow-placement`: セッションの最初に使い、課題の全体の計画を作り、今の課題がどの段階にあるかを判定して次の skill へ渡す
 - `flexible-dev`: Plan から実装、self review、レビュー依頼までを進める
 - `instruction-management`: 指示の解釈・変更・解決状態をファイルで管理する
 - `catch-up-on-history`: 前のセッションでのユーザーの返事を読み、現状を整理してから説明・案を出す
