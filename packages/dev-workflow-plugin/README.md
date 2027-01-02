@@ -4,7 +4,7 @@
 
 ## 入るもの・入らないもの
 
-- 入る: 仕事の流れの一段階（段階の判定・指示を受ける・案を検討する・設計を決める・実装・self review・レビュー依頼・別の agent に仕事を渡す）を担う skill
+- 入る: 仕事の流れの一段階（段階の判定・計画を立てる・指示を受ける・案を検討する・設計を決める・実装・self review・レビュー依頼・別の agent に仕事を渡す）を担う skill
 - 入らない: 仕事の流れの一段階ではない skill。commit の切り方と PR の作成（`pull-request-communication-plugin`）、成果物の review（`review-plugin`）、振り返り会（`facilitation-plugin`）、承認の求め方（`next-action-plugin`）
 
 セッションを開いた agent は、自分が開発のどの段階にいるかを判断しないまま作業を始める。
@@ -17,7 +17,8 @@
 
 ## Skills
 
-- `workflow-placement`: セッションの最初に使い、課題の全体の計画を作り、今の課題がどの段階にあるかを判定して次の skill へ渡す
+- `workflow-placement`: セッションの最初に使い、今の課題がどの段階にあるかを判定して次の skill へ渡す
+- `rolling-wave-planning`: 次の作業だけを詳しく書いた計画を立て、途中で計画し直す
 - `flexible-dev`: Plan から実装、self review、レビュー依頼までを進める
 - `instruction-management`: 指示の解釈・変更・解決状態をファイルで管理する
 - `catch-up-on-history`: 前のセッションでのユーザーの返事を読み、現状を整理してから説明・案を出す
@@ -34,8 +35,9 @@ skill 間に依存がある。**依存先を一緒に install しないと機能
 
 | skill | 依存先 |
 |---|---|
-| `workflow-placement` | `instruction-management`, `catch-up-on-history`, `flexible-dev`, `zero`（`communication-plugin`） |
-| `flexible-dev` | `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
+| `workflow-placement` | `instruction-management`, `catch-up-on-history`, `rolling-wave-planning`, `flexible-dev`, `zero`（`communication-plugin`） |
+| `rolling-wave-planning` | なし |
+| `flexible-dev` | `rolling-wave-planning`, `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
 | `instruction-management` | `structured-refactor`（`agent-base-plugin`） |
 | `catch-up-on-history` | `instruction-management`、[baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない） |
 | `hand-off-to-new-session` | なし |
@@ -57,6 +59,8 @@ apm install dev-workflow-plugin@agent-harness-marketplace
 ## Usage
 
 `workflow-placement`: セッションの最初。ここから `flexible-dev` などへ進む。
+
+`rolling-wave-planning`: 仕事の計画を立てるときと、途中で計画し直すとき。
 
 `instruction-management`: ユーザーから入力・返答があるたび、その回の作業を始める前。
 
