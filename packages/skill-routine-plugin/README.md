@@ -14,8 +14,8 @@ skill や承認の書き方だけを使いたい環境に持ち込まないよ�
 ## Hooks
 
 - `skill-reading`（`SessionStart`・`UserPromptSubmit`・`SubagentStart`）: skill を使う手順を文脈に注入する。
-  毎回の入力では、`INSTRUCTION.md` の更新、関係する skill の使用、承認が要る事項を `create-next-action` に従って登録すること、の順を指示する。
-  セッションの開始時は `INSTRUCTION.md` の更新と `workflow-placement` による段階の判定、サブエージェントの開始時は関係する skill の使用を指示する
+  毎回の入力では、`INSTRUCTION.md` の更新、`rolling-wave-planning` による計画、次の作業、案の前提の点検と `create-next-action` に従った報告、の順を指示する。
+  セッションの開始時は、計画の前に `workflow-placement` で段階を決めること、サブエージェントの開始時は関係する skill の使用を指示する
 
 すべての hook は、失敗してもセッションは止めない。
 
@@ -23,7 +23,7 @@ skill や承認の書き方だけを使いたい環境に持ち込まないよ�
 
 | 部品 | 依存先 |
 |---|---|
-| `skill-reading` | `instruction-management`・`workflow-placement`・`flexible-dev`（`dev-workflow-plugin`）、`create-next-action`（`next-action-plugin`） |
+| `skill-reading` | `instruction-management`・`rolling-wave-planning`・`workflow-placement`・`flexible-dev`（`dev-workflow-plugin`）、`create-next-action`（`next-action-plugin`） |
 
 依存先の package は `apm.yml` に書いてあり、この package を install すると一緒に入る。
 
