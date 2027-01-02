@@ -36,7 +36,7 @@ skill 間に依存がある。**依存先を一緒に install しないと機能
 | skill | 依存先 |
 |---|---|
 | `workflow-placement` | `instruction-management`, `catch-up-on-history`, `rolling-wave-planning`, `flexible-dev`, `zero`（`communication-plugin`） |
-| `rolling-wave-planning` | なし |
+| `rolling-wave-planning` | `instruction-management` |
 | `flexible-dev` | `rolling-wave-planning`, `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
 | `instruction-management` | `structured-refactor`（`agent-base-plugin`） |
 | `catch-up-on-history` | `instruction-management`、[baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない） |
