@@ -35,8 +35,8 @@ skill 間に依存がある。**依存先を一緒に install しないと機能
 
 | skill | 依存先 |
 |---|---|
-| `workflow-placement` | `instruction-management`, `catch-up-on-history`, `rolling-wave-planning`, `flexible-dev`, `zero`（`communication-plugin`） |
-| `rolling-wave-planning` | `instruction-management` |
+| `workflow-placement` | `instruction-management`, `rolling-wave-planning`, `flexible-dev`, `zero`（`communication-plugin`） |
+| `rolling-wave-planning` | `instruction-management`, `catch-up-on-history` |
 | `flexible-dev` | `rolling-wave-planning`, `repeating-diamond`, `test-design`, `imitation-review`・`custom-review`（`review-plugin`）, `zero`（`communication-plugin`）, `structured-refactor`（`agent-base-plugin`） |
 | `instruction-management` | `structured-refactor`（`agent-base-plugin`） |
 | `catch-up-on-history` | `instruction-management`、[baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない） |
@@ -65,7 +65,7 @@ apm install dev-workflow-plugin@agent-harness-marketplace
 `instruction-management`: ユーザーから入力・返答があるたび、その回の作業を始める前。案・計画・報告などをユーザーに見せる前。
 
 `catch-up-on-history`: 「経緯をキャッチアップして」と言われたとき。
-前のセッションの仕事を続けるときは、`workflow-placement` から使う。
+前のセッションの記録がある仕事では、`rolling-wave-planning` の計画に入れて使う。
 
 `hand-off-to-new-session`: 仕事を新しいセッションに引き継ぐとき。
 
