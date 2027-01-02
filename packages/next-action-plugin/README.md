@@ -48,11 +48,11 @@ skill・instruction の間に依存がある。**依存先を一緒に install �
 
 | 部品 | 依存先 |
 |---|---|
-| `create-next-action` | [baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない）、`workflow-placement`（`dev-workflow-plugin`）、`custom-review`（`review-plugin`。`dev-workflow-plugin` 経由で入る） |
+| `create-next-action` | [baton](https://github.com/ph-2-wo/baton) の MCP server（この package では入らない）、`workflow-placement`・`rolling-wave-planning`（`dev-workflow-plugin`）、`custom-review`（`review-plugin`。`dev-workflow-plugin` 経由で入る） |
 | `realign-with-original-request` | `create-next-action`（この package） |
 | `realign-with-original-request`（2の呼び出し） | `instruction-coverage-check`（この package）、`explanation-evidence-review`（`review-plugin`。`dev-workflow-plugin` 経由で入る） |
 | `instruction-coverage-check` | baton の MCP server（この package では入らない） |
-| `approval` | `create-next-action`（この package） |
+| `approval` | `create-next-action`（この package）、`rolling-wave-planning`（`dev-workflow-plugin`） |
 
 依存先の package は `apm.yml` に書いてあり、この package を install すると一緒に入る。
 
