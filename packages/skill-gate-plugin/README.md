@@ -16,7 +16,7 @@ hook が求める skill が入っていない環境では、その規則では�
 ## Hooks
 
 - `skill-task`（`PreToolUse`、`Skill`）: skill を読み込むたびに`<skill 名> を使う`タスクを1件登録する。
-  `instruction-management`・`create-next-action`・`workflow-placement` と、サブエージェントからの呼び出しは除く。
+  `instruction-management`・`rolling-wave-planning`・`create-next-action`・`workflow-placement` と、サブエージェントからの呼び出しは除く。
   hook からタスクを作る公式の方法は無いので、タスクのファイル（`~/.claude/tasks/` の下）を直接書く。
   ファイルの形は実測によるもので、Claude Code の版が変わると効かなくなりうる
 

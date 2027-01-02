@@ -62,7 +62,7 @@ apm install dev-workflow-plugin@agent-harness-marketplace
 
 `rolling-wave-planning`: 仕事の計画を立てるときと、途中で計画し直すとき。
 
-`instruction-management`: ユーザーから入力・返答があるたび、その回の作業を始める前。
+`instruction-management`: ユーザーから入力・返答があるたび、その回の作業を始める前。案・計画・報告などをユーザーに見せる前。
 
 `catch-up-on-history`: 「経緯をキャッチアップして」と言われたとき。
 前のセッションの仕事を続けるときは、`workflow-placement` から使う。

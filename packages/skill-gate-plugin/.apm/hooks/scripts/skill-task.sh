@@ -15,7 +15,7 @@ set -u
 
 python3 -c "$(cat <<'PY'
 import json, os, sys, tempfile, time
-EXCLUDE = {"instruction-management", "create-next-action", "workflow-placement"}
+EXCLUDE = {"instruction-management", "rolling-wave-planning", "create-next-action", "workflow-placement"}
 DESCRIPTION = "\n".join([
     "使い終わったら完了する。",
     "どうしても不要な場合は使わず完了する。",
